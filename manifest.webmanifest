@@ -25,20 +25,20 @@
   ],
   "shortcuts": [
     {
-      "name": "五分钟挑战",
-      "url": "./#play"
+      "name": "AI、GPU 与 NPU 基础",
+      "url": "./#basics"
+    },
+    {
+      "name": "第一周 · 用新记录选模型",
+      "url": "./#W01"
     },
     {
       "name": "全年课程",
       "url": "./#year"
     },
     {
-      "name": "自由实验",
-      "url": "./#studio01"
-    },
-    {
-      "name": "预备课",
-      "url": "./#basics"
+      "name": "学后应用题",
+      "url": "./#play01"
     }
   ]
 }
