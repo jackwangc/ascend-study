@@ -2,7 +2,7 @@
 // 只在当前项目路径内缓存明确列出的公共文件。笔记和实验报告不会加入缓存。
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ascend-study:site:' + ROOT.pathname + ':';
-const NAME = PREFIX + '875c83b5170350eaba';
+const NAME = PREFIX + 'bc971482c989440545';
 const assets = ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','phone-qr.png'];
 const urlOf = name => new URL(name, ROOT).href;
 const files = new Set(assets.map(urlOf));
