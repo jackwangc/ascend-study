@@ -1,0 +1,44 @@
+{
+  "name": "算子研习录 · 52 周互动课程",
+  "short_name": "算子研习录",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5ef",
+  "theme_color": "#17483e",
+  "description": "随时完成一次单卡实验推演，记录自己的学习进度。",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "五分钟挑战",
+      "url": "./#play"
+    },
+    {
+      "name": "全年课程",
+      "url": "./#year"
+    },
+    {
+      "name": "自由实验",
+      "url": "./#studio01"
+    },
+    {
+      "name": "预备课",
+      "url": "./#basics"
+    }
+  ]
+}
