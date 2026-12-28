@@ -2,20 +2,27 @@
 // 只在当前项目路径内缓存明确列出的公共文件。笔记和实验报告不会加入缓存。
 const ROOT = new URL('./', self.location.href);
 const PREFIX = 'ascend-study:site:' + ROOT.pathname + ':';
-const NAME = PREFIX + 'bc971482c989440545';
+const NAME = PREFIX + '6f2fb4922d4ffb6f71';
 const assets = ['index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','phone-qr.png'];
 const urlOf = name => new URL(name, ROOT).href;
 const files = new Set(assets.map(urlOf));
 const entry = urlOf('index.html');
+async function saveEntry(cache){
+  const res=await fetch(entry,{cache:'no-store',credentials:'omit'});
+  if(!res.ok||res.redirected||!res.headers.get('content-type')?.includes('text/html'))throw Error('课程首页不可用');
+  const raw=await res.clone().text();
+  if(!raw.includes('name="ascend-course" content="public-v1"')||!raw.includes('id="snapshot">null</script>')||!raw.trimEnd().endsWith('</html>'))throw Error('只允许缓存完整的公开课程');
+  await cache.put(entry,res);
+}
 self.addEventListener('install',event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(NAME);
-    const res=await fetch(entry,{cache:'no-store',credentials:'omit'});
-    if(!res.ok||res.redirected||!res.headers.get('content-type')?.includes('text/html')) throw Error('课程首页不可用');
-    const raw=await res.clone().text();
-    if(!raw.includes('name="ascend-course" content="public-v1"')||!raw.includes('id="snapshot">null</script>'))throw Error('只允许缓存公开课程');
-    await cache.put(entry,res);
-    await cache.addAll(assets.slice(1).map(file=>new Request(urlOf(file),{cache:'reload',credentials:'omit'})));
+    try{await saveEntry(cache)}catch{await saveEntry(cache)}
+    // 课程正文全部内联。单个图标失败不应阻止第一课离线可用。
+    await Promise.all(assets.slice(1).map(async file=>{
+      const get=()=>cache.add(new Request(urlOf(file),{cache:'reload',credentials:'omit'}));
+      try{await get()}catch{try{await get()}catch{}}
+    }));
     await self.skipWaiting();
   })());
 });
@@ -46,7 +53,7 @@ self.addEventListener('fetch', event=>{
       const result=await fetch(entry,{cache:'no-cache',credentials:'omit',signal:ctrl.signal});
       if(result.ok && !result.redirected && result.headers.get('content-type')?.includes('text/html')){
         const text=await result.clone().text();
-        if(text.includes('name="ascend-course" content="public-v1"')&&text.includes('id="snapshot">null</script>'))return result;
+        if(text.includes('name="ascend-course" content="public-v1"')&&text.includes('id="snapshot">null</script>')&&text.trimEnd().endsWith('</html>'))return result;
       }
     }catch{}
     finally{clearTimeout(timer)}

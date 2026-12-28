@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-335ZsVnusXyjsrJX8vzB22qDVipg1ya9G+rrHOn+3RU=' 'sha256-XhJ9v94WzBZVrXhn5cXzsdd2XW8qVXiT9eYgtU4FLhY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; frame-src 'self' about:; connect-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="ascend-course" content="public-v1"><meta name="handbook" content="ascend-study-v2"><meta name="theme-color" content="#17483e"><meta name="description" content="从估计一次测试用时到读懂昇腾实验。52 周逐课讲解、演示与练习，可在 CANNLab 或 Colab 复核。"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="算子研习录"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><title>算子研习录 · 52 周互动课程</title><style>:root{color-scheme:light;--bg:#f3f5f1;--ink:#172e2b;--forest:#0c5248;--green:#196a59;--dim:#566c66;--line:#dbe3dc;--mint:#e8f3ec;--honey:#ffda90;--paper:#fff;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k0TMAdmKxEsGuNkCdAjhZ3CY2l+LWsZBVIvxFRcLqaY=' 'sha256-XhJ9v94WzBZVrXhn5cXzsdd2XW8qVXiT9eYgtU4FLhY='; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; frame-src 'self' about:; connect-src 'self'; worker-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="ascend-course" content="public-v1"><meta name="handbook" content="ascend-study-v2"><meta name="theme-color" content="#17483e"><meta name="description" content="从估计一次测试用时到读懂昇腾实验。52 周逐课讲解、演示与练习，可在 CANNLab 或 Colab 复核。"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="算子研习录"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon-192.png" type="image/png"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><title>算子研习录 · 52 周互动课程</title><style>:root{color-scheme:light;--bg:#f3f5f1;--ink:#172e2b;--forest:#0c5248;--green:#196a59;--dim:#566c66;--line:#dbe3dc;--mint:#e8f3ec;--honey:#ffda90;--paper:#fff;--mono:ui-monospace,"Cascadia Code",Consolas,monospace;font-family:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.65}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:85px}
 body{margin:0;overflow-wrap:anywhere}
@@ -5122,10 +5122,20 @@ async function prepareSiteCache(){
  try{
   if(!('serviceWorker' in navigator)||!isSecureContext)throw Error('不支持离线缓存');
   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
-  if(!reg.active&&!reg.installing&&!reg.waiting)throw Error('缓存尚未就绪');
-  const active=await Promise.race([navigator.serviceWorker.ready,new Promise((_,fail)=>setTimeout(()=>fail(Error('缓存加载时间较长')),25000))]);
-  if(active.scope!==new URL('./',location.href).href)throw Error('课程范围不同');
-  hasSiteCache=true;
+  if(reg.scope!==new URL('./',location.href).href)throw Error('课程范围不同');
+  // 首次下载可能超过半分钟。按真实激活状态更新，避免定时器先触发后永远显示“在线学习”。
+  const current=reg.active||reg.waiting||reg.installing;
+  if(!current)throw Error('缓存尚未就绪');
+  if(current.state!=='activated'){
+   await new Promise((resolve,reject)=>{
+    const changed=()=>{
+     if(current.state==='activated'){current.removeEventListener('statechange',changed);resolve()}
+     else if(current.state==='redundant'){current.removeEventListener('statechange',changed);reject(Error('缓存安装失败'))}
+    };
+    current.addEventListener('statechange',changed);changed();
+   });
+  }
+  hasSiteCache=true;siteCacheError=false;
  }catch{siteCacheError=true}
  refreshSiteCache();
 }
